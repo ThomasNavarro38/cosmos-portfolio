@@ -12,7 +12,7 @@ Ship M3 to the live site and be honest about it. M3 is the realism layer built i
 - Story 8.2: The Colophon credits the maps (done)
 - Story 8.3: The record says "not yet passed" (done)
 - Story 8.4: Thomas's on-screen judgement (done, verdict: rejected)
-- Story 8.5: M3 reaches the live site (next)
+- Story 8.5: M3 reaches the live site (done: live at `d25f7749c7448a78d324fd8114ee80b701d1fd47`, 2026-11-27)
 
 ## Requirements & Constraints
 
@@ -47,6 +47,7 @@ Ship M3 to the live site and be honest about it. M3 is the realism layer built i
 
 ## Cross-Story Dependencies
 
+- **Met (2026-11-27):** the merge gates and the live check below were all met. `main` was fast-forwarded to `d25f774`, and the live check passed. See `nfr-2-record-8-3.md` `## Live (8.5)`. The items stay as written, for history.
 - **8.5's merge gates:**
   - A passing 9.11 verdict for the build being merged: met for `m3-realism`'s HEAD by the 2026-11-27 carry-over ruling.
   - Green `npm test` (with any skip named), `tsc` and `npm run build`.

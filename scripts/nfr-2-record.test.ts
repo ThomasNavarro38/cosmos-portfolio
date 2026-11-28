@@ -58,7 +58,7 @@
  *   naming both displays, Commit the build's, and at least one
  *   `judgement-9-11-<pose>-<display>.png` (one of the five poses, `-1920x1080` or `-ark`) named, each
  *   present beside the record.
- * - **(h) Live (8.5):** the status stays "not yet passed", and the section names the live commit in full 40 hex.
+ * - **(h) Live (8.5):** the status stays "not yet passed", and the section's "Live commit:" line names it in full 40 hex.
  *
  * The instrument (`worst-window.ts`, `chart-offer.ts`) is read as text, never
  * imported: `chart-offer.test.ts` closes its importer table and the scene audits
@@ -573,7 +573,8 @@ function auditLive(record: string): string[] {
   const live = sectionOf(record, HEADINGS.live);
   if (live === undefined) return [`8.5: no "${HEADINGS.live}" section`];
   const failures = /not yet passed/i.test(flat(live)) ? [] : ['8.5: it does not say the status stays "not yet passed"'];
-  if (!HASH.test(live)) failures.push('8.5: the section names no full 40-hex live commit');
+  const commitLine = live.split('\n').find((line) => line.includes('**Live commit:**'));
+  if (commitLine === undefined || !HASH.test(commitLine)) failures.push('8.5: the section names no full 40-hex live commit on its "Live commit:" line');
   return failures;
 }
 
@@ -685,6 +686,9 @@ test('the NFR-2 guard fails on each mutation of the record, naming it', () => {
   {
     const live = sectionOf(record, HEADINGS.live) as string;
     fails(swap(live, live.replace(new RegExp(HASH.source, 'g'), 'd25f774')), /8\.5: .*no full 40-hex live commit/, 'the live commit shortened');
+    // A full hash elsewhere in the section (the carry-over's, say) does not stand in for the live commit's own line.
+    const line = live.split('\n').find((text) => text.includes('**Live commit:**')) as string;
+    fails(swap(live, `${live.replace(line, line.replace(HASH, 'd25f774'))}\n\nBaseline: \`${'2a80b3a'.padEnd(40, '0')}\`.`), /8\.5: .*no full 40-hex live commit/, 'the live commit shortened, another full hash elsewhere');
   }
   // Each section heading lost fails its own check.
   // The whole heading line is replaced, so an earlier substring of it cannot take the mutation instead.

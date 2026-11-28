@@ -5,7 +5,7 @@ created: '2026-11-27'
 status: 'done'
 baseline_revision: '2a80b3aea4beab4d0296d832ab2a2d10646cf193'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-8-context.md'
 warnings: ['oversized']
@@ -127,6 +127,18 @@ deferred: []
   - `[low]` `[patch]` "From 14:21 the live `index.html` named…" had no artifact behind it, because `live.txt` shows the match at 14:24:55Z with 0 s waited. The run IDs had no stated source. The record now cites `live.txt` for the match and says the run IDs and the finish time were read from GitHub Actions, with no artifact in the repo.
   - `[low]` `[patch]` `colophon-desktop.png` was cited for the statement and the four credit lines, but it covers only the first 1,080 px. The record now cites the text check, `live.txt` (4).
 
+### 2026-11-28 — Review pass (follow-up)
+- intent_gap: 0
+- bad_spec: 0
+- patch: 4 (high 0, medium 0, low 4)
+- defer: 0
+- reject: 34 (high 0, medium 0, low 34)
+- addressed_findings:
+  - `[low]` `[patch]` `auditLive` accepted any full hash anywhere in the section, so a carry-over or baseline hash could stand in for the live commit. It now requires the full hash on the `**Live commit:**` line. The new case was red before the fix and is green after it: the line's hash shortened, another full hash elsewhere in the section.
+  - `[low]` `[patch]` The claim that `d25f774`'s shipped files equal `2a80b3a`'s had no command behind it. The record now cites `git diff --stat 2a80b3a d25f774 -- src public index.html`, which is empty (run 2026-11-28).
+  - `[low]` `[patch]` P1's "beside M2's 1,938.3 ms" did not show that the conditions match. The record now names what matches `first-paint-6-4.md`'s M2 runs (live origin, 4×, Fast 4G, 1920×1080, DPR 1) and what differs: a fresh profile against an isolated context, the Chrome version not recorded against Chrome 156, and the injected script.
+  - `[low]` `[patch]` `epic-8-context.md`, edited in this diff, still showed 8.5 as "(next)" with its gates pending. 8.5 is now marked done at `d25f774`, with a line saying the gates and the live check were met. The original items are kept for history.
+
 ## Design Notes
 
 **The live commit.** The record names the commit that the Deploy run built and that the live check read. Later docs-only commits on `m3-realism` do not change the shipped files, so they do not change what is live.
@@ -173,3 +185,31 @@ deferred: []
   - `git rev-parse origin/main`: `d25f774…`.
   - `npm run build`, `routes.mjs` and `live.mjs` were not re-run. No patch touches `src/` or the drivers, and re-running the drivers would overwrite the 2026-11-27 evidence.
 - **Residual risks:** `main` is one docs commit behind `m3-realism`, now two with this run's commit. Fast-forwarding them redeploys unchanged shipped files, and it is Thomas's to do once this flag is cleared. NFR-2 stays not yet passed.
+
+### 2026-11-28 — follow-up review (second pass)
+
+- **Summary:** a follow-up review of the whole diff since `2a80b3a`, including `c02c02c`, at Thomas's request, to clear the flag the first pass set. Four low patches. Nothing was pushed. No file under `src/` or `public/`, `index.html`, any budget or any workflow changed.
+- **Files changed:**
+  - `scripts/nfr-2-record.test.ts`: the live commit is required on its own line.
+  - `_bmad-output/implementation-artifacts/nfr-2-record-8-3.md`: the shipped-file diff is cited, and the P1 conditions are compared with M2's.
+  - `_bmad-output/implementation-artifacts/epic-8-context.md`: 8.5 is marked done and its gates are marked met.
+- **Findings:** 4 patched (low 4), 0 deferred, 34 rejected. The rejected ones:
+  - the throwaway driver's robustness and decoding guards;
+  - a `g` flag on `HASH` (it has none, `scripts/nfr-2-record.test.ts:307`);
+  - the full map set, the scene chunk name and the phone route. The entry-chunk match pins the build; three of the three worn maps answered 200; the phone rendered the chart.
+  - the fade measured as aggregate pixels rather than a person's view, and the AC met on the agent's reading. Both are already disclosed in the record, and the spec's manual check names no viewer.
+  - the spec/sprint status mismatch, which this finalize resolves;
+  - the self-renewing flag, which this pass's score settles;
+  - `review_loop_iteration`, which counts bad_spec loopbacks only (there were none);
+  - the deploy artifact and the environment versions, which can no longer be captured for the 2026-11-27 run;
+  - the screenshot weight and schedule, the `routes.txt` header, the blocked result file's historical frontmatter, and a doubled failure line.
+- **Follow-up review recommended: false.** The patched findings are low 4, which scores 4, under 5.
+- **Verification:**
+  - `npm test`: 2,409 of 2,410, with the one named symlink skip.
+  - `npm run typecheck`: clean.
+  - `npm run gate`: clean.
+  - `node --test scripts/nfr-2-record.test.ts`: 5 of 5.
+  - `git rev-parse origin/main`: `d25f7749c7448a78d324fd8114ee80b701d1fd47`.
+  - `npm run check:followup`: run after this commit (see below).
+  - The build and the two drivers were not re-run: no patch touches `src/` or the drivers.
+- **Residual risks:** `main` is now three docs and test commits behind `m3-realism`. Fast-forwarding them redeploys unchanged shipped files, and it is Thomas's to do. NFR-2 stays not yet passed.
