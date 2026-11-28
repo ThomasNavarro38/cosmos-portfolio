@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 09-01-2026 23:45
-last_updated: 11-26-2026 20:06
+last_updated: 11-28-2026 21:45
 project: cosmos-portfolio
 project_key: NOKEY
 tracking_system: file-system
@@ -129,7 +129,7 @@ development_status:
   8-3-the-record-says-not-yet-passed: done
   8-4-thomas-s-on-screen-judgement: done
   8-5-m3-reaches-the-live-site: done   # live at d25f774 (2026-11-27), checked by spikes/live-check/live.mjs; NFR-2 still not yet passed
-  epic-8-retrospective: optional
+  epic-8-retrospective: done
 
   epic-9: in-progress
   9-1-the-cost-spike: done
@@ -796,9 +796,8 @@ action_items:
     epic: 9
     action: "Add a committed-layout check that no belt crosses a sibling Planet's
       fill footprint, so the accepted 9.11 look cannot grow on a re-solve (F-V5).
-      Done as an exact pin: the 4 co-orbital sibling pairs accepted at 9.11 are
-      the only crossings allowed (belt-crossing.test.ts,
-      spec-e9-r6-no-belt-crosses-a-sibling-planet.md)"
+      Done as an exact pin: the 4 co-orbital sibling pairs accepted at 9.11 are the
+      only crossings allowed (belt-crossing.test.ts, spec-e9-r6-no-belt-crosses-a-sibling-planet.md)"
     owner: "Amelia (dev)"
     status: done
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-11-26-2026.md"
@@ -826,10 +825,9 @@ action_items:
       and in the persistent_facts of bmad-build-auto.toml and bmad-build.toml, and
       the mechanical guard is deferred in deferred-work.md. A change not covered by
       an epic story's spec that touches an AD ruling, an audit allowance, a DESIGN.md
-      ruled section or token, or a budget (a limit, or growth of 20%+ of headroom or
-      to under 2,000 B free) needs a spec and a dated memlog RULING entry by its
-      commit; agents record Thomas's ruling, never make one
-      (spec-e9-r9-off-story-rulings-need-a-spec-and-a-memlog-entry.md)"
+      ruled section or token, or a budget (a limit, or growth of 20%+ of headroom
+      or to under 2,000 B free) needs a spec and a dated memlog RULING entry by its
+      commit; agents record Thomas's ruling, never make one (spec-e9-r9-off-story-rulings-need-a-spec-and-a-memlog-entry.md)"
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-11-26-2026.md"
   - id: "epic-9-retro-item-65-process-hold-the-merge-to-main-while-any"
     epic: 9
@@ -838,15 +836,43 @@ action_items:
       on-screen judgement (F-P1, F-P3)"
     owner: "Thomas"
     status: done
-    resolution: "2026-11-27: Thomas ruled the design; scripts/check-followup.ts
-      (npm run check:followup) fails while any .md under
-      _bmad-output/implementation-artifacts/ has followup_review_recommended: true
-      and no followup_review_waived in the ruled form \"Thomas, <YYYY-MM-DD>, <reason>\"
-      (any other value waives nothing); it runs in ci.yml on pull requests into main
-      (its own Follow-up flags job since 2026-11-27) and in deploy.yml before npm test, not in
-      npm test or gate. The rule, including the epic-wide review before an on-screen
-      judgement, is stated in CLAUDE.md and the persistent_facts of
-      bmad-build-auto.toml and bmad-build.toml. 12 flags hold the merge at HEAD, this
-      item's own spec among them
-      (spec-e9-r10-hold-the-merge-on-follow-up-flags.md)"
+    resolution: "2026-11-27: Thomas ruled the design; scripts/check-followup.ts (npm
+      run check:followup) fails while any .md under _bmad-output/implementation-artifacts/
+      has followup_review_recommended: true and no followup_review_waived in the ruled
+      form \"Thomas, <YYYY-MM-DD>, <reason>\" (any other value waives nothing); it
+      runs in ci.yml on pull requests into main (its own Follow-up flags job since
+      2026-11-27) and in deploy.yml before npm test, not in npm test or gate. The
+      rule, including the epic-wide review before an on-screen judgement, is stated
+      in CLAUDE.md and the persistent_facts of bmad-build-auto.toml and bmad-build.toml.
+      12 flags hold the merge at HEAD, this item's own spec among them (spec-e9-r10-hold-the-merge-on-follow-up-flags.md)"
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-11-26-2026.md"
+  - id: "epic-8-retro-item-66-read-scene-worst-window-on-the-live-m3-b"
+    epic: 8
+    action: "Read scene-worst-window on the live M3 build after one Rails scroll (exactly
+      one entry with fps, frames, seconds, gaps) and record it under the NFR-2 record
+      Live (8.5) as the dev machine, not a pass"
+    owner: "Amelia (dev)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
+  - id: "epic-8-retro-item-67-make-scripts-nfr-2-record-test-ts-read-t"
+    epic: 8
+    action: "Make scripts/nfr-2-record.test.ts read the WorstWindowDetail keys, WARMUP_SECONDS
+      and SUSTAIN_SECONDS from source and pin the protocol wording, red first"
+    owner: "Amelia (dev)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
+  - id: "epic-8-retro-item-68-file-in-deferred-work-md-the-colophon-th"
+    epic: 8
+    action: "File in deferred-work.md: the Colophon thesis (map list below) is false
+      when the credits load fails, and a failed solver import on open is cached and
+      disables the live re-solve"
+    owner: "Amelia (dev)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
+  - id: "epic-8-retro-item-69-extract-a-shared-spike-cdp-helper-launch"
+    epic: 8
+    action: "Extract a shared spike CDP helper (launch, send with timeout, the realism-chunk
+      rule) before the next Chrome driver"
+    owner: "Amelia (dev)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
