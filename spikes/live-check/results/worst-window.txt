@@ -1,0 +1,7 @@
+worst window on the live build: 2026-11-28T21:42:24.477Z, https://thomasnavarro38.github.io/cosmos-portfolio/, Chrome/159.0.8154.34, the dev machine (not the target profile)
+  landed on /cosmos-portfolio/, titled "Thomas Navarro · the scene"
+  scroll: 60 wheel steps forward (deltaY 100) and 60 back, 100 ms apart; screenshots worst-window-before.png, worst-window-forward.png, worst-window-back.png
+  scene-worst-window entries: 1
+    mark {"fps":161.95141457562852,"frames":810,"seconds":5.001499999999963,"gaps":0}
+  schematic-first-frame entries: 1
+PASS: the mark is on the shipped build, one entry with its four fields (a dev-machine reading, not a framerate result)

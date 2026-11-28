@@ -1,7 +1,7 @@
 /**
  * The NFR-2 record's guard (8.3): `_bmad-output/implementation-artifacts/nfr-2-record-8-3.md`
  * says what M3 has and has not proven, and this holds it to the code it describes,
- * so the record cannot drift from the budgets, the mark or the floor.
+ * so the record cannot drift from the budgets, the mark, its detail's fields, the floor or the window.
  *
  * - **(a) Status:** the line `**NFR-2: not yet passed.**`, then that only a run on
  *   a machine matching NFR-4's target profile may change it, that no other
@@ -14,7 +14,8 @@
  *   constant names (passes, targets, shadows and lights; new runtime
  *   dependencies) each present, at 0, with both labels. No row is a framerate
  *   (`fps`, "frame rate", "frames per second", `frames/s`).
- * - **(c) Protocol:** the mark's name as `worst-window.ts` declares it, `gaps`,
+ * - **(c) Protocol:** the mark's name as `worst-window.ts` declares it, each field of its detail as
+ *   `WorstWindowDetail` declares them, the warm-up and the window as `chart-offer.ts` declares them,
  *   `1080p`, a fresh load and a forward-and-back scroll.
  * - **(d) Pass condition:** 30, `gaps === 0`, the floor as `chart-offer.ts`
  *   declares it, the gap threshold, and "not a pass" for the band between.
@@ -99,6 +100,9 @@ interface Instrument {
   readonly mark: string;
   readonly floor: number;
   readonly maxFrameSeconds: number;
+  readonly detailKeys: readonly string[];
+  readonly warmupSeconds: number;
+  readonly sustainSeconds: number;
 }
 
 function constantIn(source: string, pattern: RegExp, what: string): string {
@@ -114,6 +118,9 @@ function instrument(): Instrument {
     mark: constantIn(worstWindow, /export const WORST_WINDOW_MARK = '([^']+)';/, 'WORST_WINDOW_MARK'),
     floor: Number(constantIn(chartOffer, /export const FALLBACK_FLOOR_FPS = (\d+(?:\.\d+)?);/, 'FALLBACK_FLOOR_FPS')),
     maxFrameSeconds: Number(constantIn(chartOffer, /export const MAX_FRAME_SECONDS = (\d+(?:\.\d+)?);/, 'MAX_FRAME_SECONDS')),
+    detailKeys: [...constantIn(worstWindow, /export interface WorstWindowDetail \{([^}]*)\}/, 'WorstWindowDetail').matchAll(/readonly (\w+)\??:/g)].map((field) => field[1] as string),
+    warmupSeconds: Number(constantIn(chartOffer, /export const WARMUP_SECONDS = (\d+(?:\.\d+)?);/, 'WARMUP_SECONDS')),
+    sustainSeconds: Number(constantIn(chartOffer, /export const SUSTAIN_SECONDS = (\d+(?:\.\d+)?);/, 'SUSTAIN_SECONDS')),
   };
 }
 
@@ -224,13 +231,19 @@ function auditBudgets(record: string, rows: readonly (readonly [string, number])
   return failures;
 }
 
-function auditProtocol(record: string, { mark, floor, maxFrameSeconds }: Instrument): string[] {
+/** A whole number of seconds as the record writes it in "a five-second window". */
+const SECONDS_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'] as const;
+
+function auditProtocol(record: string, { mark, floor, maxFrameSeconds, detailKeys, warmupSeconds, sustainSeconds }: Instrument): string[] {
   const section = sectionOf(record, HEADINGS.protocol);
   if (section === undefined) return [`protocol: no "${HEADINGS.protocol}" section`];
   const failures: string[] = [];
   const prose = flat(section);
   if (!prose.includes(`performance.getEntriesByName('${mark}')`)) failures.push(`protocol: it does not read performance.getEntriesByName('${mark}')`);
   if (!prose.includes('`gaps`')) failures.push('protocol: it does not read `gaps`');
+  for (const key of detailKeys) if (!prose.includes(`\`${key}\``)) failures.push(`protocol: it does not read the detail's \`${key}\``);
+  if (!prose.includes(`first ${warmupSeconds} s are warm-up`)) failures.push(`protocol: it does not name the warm-up, WARMUP_SECONDS (${warmupSeconds} s)`);
+  if (!prose.includes(`${SECONDS_WORDS[sustainSeconds] ?? sustainSeconds}-second window`)) failures.push(`protocol: it does not name the window, SUSTAIN_SECONDS (${sustainSeconds} s)`);
   if (!/\b1080p\b/.test(prose)) failures.push('protocol: it does not name 1080p');
   if (!/\bfresh load\b/i.test(prose)) failures.push('protocol: it does not require a fresh load');
   if (!/\bforward-and-back\b/i.test(prose)) failures.push('protocol: it does not require a forward-and-back scroll');
@@ -591,8 +604,8 @@ test('the NFR-2 record exists and holds: not yet passed, the budgets, the protoc
   assert.deepEqual(auditRecord(record, instrument()), []);
 });
 
-test('the guard reads the instrument from source: the mark, the floor and the gap threshold', () => {
-  assert.deepEqual(instrument(), { mark: 'scene-worst-window', floor: 24, maxFrameSeconds: 1 });
+test('the guard reads the instrument from source: the mark and its detail fields, the floor, the gap threshold, the warm-up and the window', () => {
+  assert.deepEqual(instrument(), { mark: 'scene-worst-window', floor: 24, maxFrameSeconds: 1, detailKeys: ['fps', 'frames', 'seconds', 'gaps'], warmupSeconds: 2, sustainSeconds: 5 });
   assert.equal(BUDGETS.length, 15, 'fourteen AD-23 constants, with the belts since 9.6, the nebula since 9.7 and the Deep Project row since 9.8, and the entry budget');
 });
 
@@ -656,6 +669,12 @@ test('the NFR-2 guard fails on each mutation of the record, naming it', () => {
   fails(record.replace(/\bforward-and-back\b/gi, 'forward'), /forward-and-back/, 'forward-and-back');
   fails(record.replaceAll('`gaps`', 'the gap count'), /it does not read `gaps`/, 'the gap count read');
   assert.match(auditProtocol(record, { ...measured, maxFrameSeconds: 2 }).join('\n'), /MAX_FRAME_SECONDS \(2 s\)/, 'the gap threshold changed in chart-offer.ts');
+  // The detail's fields and the window's lengths, changed on the code's side, each fail until the protocol follows.
+  assert.match(auditProtocol(record, { ...measured, detailKeys: ['fps', 'frames', 'seconds', 'gapCount'] }).join('\n'), /does not read the detail's `gapCount`/, 'a detail field renamed in worst-window.ts');
+  assert.match(auditProtocol(record, { ...measured, warmupSeconds: 3 }).join('\n'), /WARMUP_SECONDS \(3 s\)/, 'the warm-up changed in chart-offer.ts');
+  assert.match(auditProtocol(record, { ...measured, sustainSeconds: 10 }).join('\n'), /SUSTAIN_SECONDS \(10 s\)/, 'the window length changed in chart-offer.ts');
+  fails(record.replaceAll('`frames`', 'the frame count'), /does not read the detail's `frames`/, 'a detail field dropped from the record');
+  fails(record.replace('first 2 s are warm-up', 'first moments are warm-up'), /WARMUP_SECONDS \(2 s\)/, 'the warm-up dropped from the record');
   fails(record.replace(/\bvoid\b/gi, 'null'), /when a run is void/, 'the void clause');
   // (d)
   fails(record.replaceAll('`fps >= 30`', '`fps >= 25`'), /fps >= 30/, 'the target');

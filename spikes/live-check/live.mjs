@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
+import { findRealismChunk } from '../cdp.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const results = join(root, 'spikes/live-check/results');
@@ -47,13 +48,7 @@ const assets = join(root, 'dist', 'assets');
 const localIndex = readFileSync(join(root, 'dist', 'index.html'), 'utf8');
 const ENTRY = /assets\/index-[\w-]+\.js/.exec(localIndex)?.[0];
 if (ENTRY === undefined) throw new Error('dist/index.html names no entry chunk: run npm run build first');
-const realismHolding = readdirSync(assets).filter((name) => {
-  if (!name.endsWith('.js')) return false;
-  const text = readFileSync(join(assets, name), 'utf8');
-  return text.includes('.webp') && text.includes('imageOrientation');
-});
-if (realismHolding.length !== 1) throw new Error(`expected one realism chunk, found ${JSON.stringify(realismHolding)}`);
-const REALISM = `assets/${realismHolding[0]}`;
+const REALISM = findRealismChunk(assets);
 const chunkNamed = (prefix) => {
   const found = readdirSync(assets).filter((name) => new RegExp(`^${prefix}-[\\w-]+\\.js$`).test(name));
   if (found.length !== 1) throw new Error(`expected one ${prefix}-*.js chunk, found ${JSON.stringify(found)}`);

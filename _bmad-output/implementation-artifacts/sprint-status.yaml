@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 09-01-2026 23:45
-last_updated: 11-28-2026 21:45
+last_updated: 11-28-2026 22:46
 project: cosmos-portfolio
 project_key: NOKEY
 tracking_system: file-system
@@ -852,14 +852,14 @@ action_items:
       one entry with fps, frames, seconds, gaps) and record it under the NFR-2 record
       Live (8.5) as the dev machine, not a pass"
     owner: "Amelia (dev)"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
   - id: "epic-8-retro-item-67-make-scripts-nfr-2-record-test-ts-read-t"
     epic: 8
     action: "Make scripts/nfr-2-record.test.ts read the WorstWindowDetail keys, WARMUP_SECONDS
       and SUSTAIN_SECONDS from source and pin the protocol wording, red first"
     owner: "Amelia (dev)"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
   - id: "epic-8-retro-item-68-file-in-deferred-work-md-the-colophon-th"
     epic: 8
@@ -867,12 +867,12 @@ action_items:
       when the credits load fails, and a failed solver import on open is cached and
       disables the live re-solve"
     owner: "Amelia (dev)"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"
   - id: "epic-8-retro-item-69-extract-a-shared-spike-cdp-helper-launch"
     epic: 8
     action: "Extract a shared spike CDP helper (launch, send with timeout, the realism-chunk
       rule) before the next Chrome driver"
     owner: "Amelia (dev)"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-8-retro-11-28-2026.md"

@@ -17,6 +17,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findRealismChunk } from '../cdp.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const [outFile = join(root, 'spikes/realism-failure/results/routes.txt')] = process.argv.slice(2);
@@ -27,16 +28,9 @@ const BASE = '/cosmos-portfolio/';
 const SETTLE_MS = 9000;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-// The realism chunk, found as serve.mjs finds it: the one script naming a map that also decodes them (since
-// Epic 8 the Colophon's credits name the maps too, so naming one is no longer enough).
+// The realism chunk, by the spikes' one rule (spikes/cdp.mjs).
 const assets = join(root, 'dist', 'assets');
-const holding = readdirSync(assets).filter((name) => {
-  if (!name.endsWith('.js')) return false;
-  const text = readFileSync(join(assets, name), 'utf8');
-  return text.includes('.webp') && text.includes('imageOrientation');
-});
-if (holding.length !== 1) throw new Error(`expected one chunk naming a map, found ${JSON.stringify(holding)}`);
-const REALISM_CHUNK = `assets/${holding[0]}`;
+const REALISM_CHUNK = findRealismChunk(assets);
 
 // Each surface's own chunk, by its name as Vite writes it, and its title, read from the shipped source.
 const chunkNamed = (prefix) => {

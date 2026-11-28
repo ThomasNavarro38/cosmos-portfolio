@@ -13,9 +13,10 @@
 // Every request goes to stdout, one line each, with its time and status.
 
 import { createServer } from 'node:http';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findRealismChunk } from '../cdp.mjs';
 
 const BASE = '/cosmos-portfolio/';
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -28,11 +29,8 @@ if (!['ok', 'map-404', 'map-corrupt', 'chunk-404'].includes(mode)) throw new Err
 
 // The chunk's name is `realism-` and a hash. Find it by the one thing only it
 // holds, so a renamed chunk still fails loudly here rather than serving unbroken.
-const scripts = readdirSync(join(DIST, 'assets')).filter((name) => name.endsWith('.js'));
-// Since Epic 8 the colophon's credits name the maps too, so the chunk is the one that also decodes them.
-const holding = scripts.filter((name) => { const text = readFileSync(join(DIST, 'assets', name), 'utf8'); return text.includes('.webp') && text.includes('imageOrientation'); });
-if (holding.length !== 1) throw new Error(`expected one chunk naming a map, found ${JSON.stringify(holding)}`);
-const realismChunk = `assets/${holding[0]}`;
+// The rule is the spikes' one (spikes/cdp.mjs): the script that names a map and also decodes it.
+const realismChunk = findRealismChunk(join(DIST, 'assets'));
 const layout = JSON.parse(readFileSync(join(DIST, 'layout.generated.json'), 'utf8'));
 const worn = [...new Set(layout.clients.flatMap((client) => client.projects.map((project) => project.appearance.map)))].sort();
 if ((mode === 'map-404' || mode === 'map-corrupt') && worn.length === 0) throw new Error(`${mode}: the artifact wears no map, so there is nothing to break`);
