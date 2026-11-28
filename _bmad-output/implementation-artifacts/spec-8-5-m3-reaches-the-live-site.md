@@ -5,7 +5,7 @@ created: '2026-11-27'
 status: 'done'
 baseline_revision: '2a80b3aea4beab4d0296d832ab2a2d10646cf193'
 review_loop_iteration: 0
-followup_review_recommended: false
+followup_review_recommended: true
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-8-context.md'
 warnings: ['oversized']
@@ -114,6 +114,19 @@ deferred: []
 
 ## Review Triage Log
 
+### 2026-11-28 — Review pass
+- intent_gap: 0
+- bad_spec: 0
+- patch: 5 (high 0, medium 1, low 4)
+- defer: 0
+- reject: 19 (high 0, medium 0, low 19)
+- addressed_findings:
+  - `[medium]` `[patch]` `## Live (8.5)` presented the falling line-work, the tints and the Client names as what the 136 frames show. The driver measures only the mean difference and mean chroma over a fixed region. The record now states the driver's pass rule, says the content claims are the 8.5 agent's reading of the PNGs (neither measured nor Thomas's judgement), and notes that the names are already in the schematic frame.
+  - `[low]` `[patch]` The record said `d25f774` adds "the `routes.mjs` re-record". The driver itself changed, and the spec's task had said to run it unchanged. The record now names the change (the realism chunk found as `serve.mjs:33` finds it, because the Colophon chunk names the maps) and the deviation.
+  - `[low]` `[patch]` The last AC treats `node --test scripts/nfr-2-record.test.ts` as confirming that the section names the live commit, but `auditLive` checked only "not yet passed". `auditLive` now also requires a full 40-hex hash. The new case, the live commit shortened to `d25f774`, was red before the fix and is green after it.
+  - `[low]` `[patch]` "From 14:21 the live `index.html` named…" had no artifact behind it, because `live.txt` shows the match at 14:24:55Z with 0 s waited. The run IDs had no stated source. The record now cites `live.txt` for the match and says the run IDs and the finish time were read from GitHub Actions, with no artifact in the repo.
+  - `[low]` `[patch]` `colophon-desktop.png` was cited for the statement and the four credit lines, but it covers only the first 1,080 px. The record now cites the text check, `live.txt` (4).
+
 ## Design Notes
 
 **The live commit.** The record names the commit that the Deploy run built and that the live check read. Later docs-only commits on `m3-realism` do not change the shipped files, so they do not change what is live.
@@ -131,3 +144,32 @@ deferred: []
 
 **Manual checks:**
 - Look at the screenshot sequence in `spikes/live-check/results/`. Expected: schematic first, then realism rising, then tinted Stars with their names.
+
+## Auto Run Result
+
+### 2026-11-28 — follow-up review
+
+- **Summary:** this was a follow-up review of 8.5's diff since `2a80b3a`, at Thomas's request. The merge and the live check stand: `origin/main` is `d25f7749c7448a78d324fd8114ee80b701d1fd47`. Five patches correct the record's evidence claims and tighten its audit. Nothing was pushed, and no file under `src/` or `public/`, `index.html`, any budget or any workflow changed.
+- **Files changed:**
+  - `_bmad-output/implementation-artifacts/nfr-2-record-8-3.md`: `## Live (8.5)` now states the driver's real pass rule and who read the PNGs, names the `routes.mjs` change, cites `live.txt` for the deploy match and the Colophon text, and gives the source of the run IDs. The status line and the earlier sections are unchanged.
+  - `scripts/nfr-2-record.test.ts`: `auditLive` requires a full 40-hex live commit, with a red-first mutation case.
+  - `_bmad-output/implementation-artifacts/bmad-build-auto-result-8-5-2026-11-28.md`: the record of this run's first, blocked attempt (the uncommitted status flip).
+- **Findings:** 5 patched (medium 1, low 4), 0 deferred, 19 rejected. The rejected ones:
+  - the throwaway driver's robustness: hangs, process leaks, port reuse, a crash before `live.txt` is written;
+  - the hard-coded fade region and timestamp precision;
+  - the computed injected-origin exemption, which can only exempt a script absent from the served file;
+  - the path assertion and 304 acceptance on the reading surfaces, run with the cache disabled;
+  - a missing Node version note;
+  - the stale "next" wording in the `epic-8-context.md` cache;
+  - the result file's naming;
+  - `serve.mjs`, which already uses the two-term rule.
+- **Follow-up review recommended: true.** The patched findings are medium 1 and low 4, which scores 3 × 1 + 4 = 7, at or above 5. Under CLAUDE.md this flag holds any later push of `m3-realism` to `main` until a follow-up review clears it or Thomas waives it. The live site is not affected.
+- **Verification:**
+  - `npm test`: 2,409 of 2,410, with the one named symlink skip.
+  - `npm run typecheck`: clean.
+  - `npm run gate`: clean.
+  - `npm run check:followup`: printed `no follow-up review flags held` before this flag was set.
+  - `node --test scripts/nfr-2-record.test.ts`: 5 of 5.
+  - `git rev-parse origin/main`: `d25f774…`.
+  - `npm run build`, `routes.mjs` and `live.mjs` were not re-run. No patch touches `src/` or the drivers, and re-running the drivers would overwrite the 2026-11-27 evidence.
+- **Residual risks:** `main` is one docs commit behind `m3-realism`, now two with this run's commit. Fast-forwarding them redeploys unchanged shipped files, and it is Thomas's to do once this flag is cleared. NFR-2 stays not yet passed.

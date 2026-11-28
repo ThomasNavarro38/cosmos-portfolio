@@ -58,7 +58,7 @@
  *   naming both displays, Commit the build's, and at least one
  *   `judgement-9-11-<pose>-<display>.png` (one of the five poses, `-1920x1080` or `-ark`) named, each
  *   present beside the record.
- * - **(h) Live (8.5):** the status stays "not yet passed".
+ * - **(h) Live (8.5):** the status stays "not yet passed", and the section names the live commit in full 40 hex.
  *
  * The instrument (`worst-window.ts`, `chart-offer.ts`) is read as text, never
  * imported: `chart-offer.test.ts` closes its importer table and the scene audits
@@ -572,7 +572,9 @@ function auditJudgement(record: string, sheet: Judgement, exists: Exists): strin
 function auditLive(record: string): string[] {
   const live = sectionOf(record, HEADINGS.live);
   if (live === undefined) return [`8.5: no "${HEADINGS.live}" section`];
-  return /not yet passed/i.test(flat(live)) ? [] : ['8.5: it does not say the status stays "not yet passed"'];
+  const failures = /not yet passed/i.test(flat(live)) ? [] : ['8.5: it does not say the status stays "not yet passed"'];
+  if (!HASH.test(live)) failures.push('8.5: the section names no full 40-hex live commit');
+  return failures;
 }
 
 function auditRecord(record: string | undefined, measured: Instrument, exists: Exists = besideRecord): string[] {
@@ -680,6 +682,10 @@ test('the NFR-2 guard fails on each mutation of the record, naming it', () => {
   fails(record.replace(/program-info-log/gi, 'shader'), /never run: three's program-info-log/, 'the program-info-log item');
   // 8.4 (its two states are driven below) and 8.5
   fails(swap(HEADINGS.live, '## Live'), /8\.5: no/, 'the 8.5 section');
+  {
+    const live = sectionOf(record, HEADINGS.live) as string;
+    fails(swap(live, live.replace(new RegExp(HASH.source, 'g'), 'd25f774')), /8\.5: .*no full 40-hex live commit/, 'the live commit shortened');
+  }
   // Each section heading lost fails its own check.
   // The whole heading line is replaced, so an earlier substring of it cannot take the mutation instead.
   for (const [key, heading] of Object.entries(HEADINGS)) {
